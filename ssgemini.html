@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="theme-color" content="#003B70">
+<title>Salvage Sorter</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Citi Bank Color Scheme */
+    --citi-blue: #003B70; --citi-red: #EE3124; --citi-light-blue: #E6F0F9;
+    --bg: #F4F6F8; --surface: #FFFFFF; --surface-2: #F9FAFB;
+    --ink: #333333; --ink-dim: #5C6670; --ink-faint: #8E99A4;
+    --line: #E2E8ED; --line-strong: #C4D1DB;
+    
+    --z1: #003B70; --z1-tint: #E6F0F9; --z1-soft: #F0F5FA; 
+    --z2: #EE3124; --z2-tint: #FDEAE9; --z2-soft: #FEF5F4;
+    --z3: #5C6670; --z3-tint: #EFEFF1; --z3-soft: #F7F7F8;
+    
+    --shadow: 0 4px 6px -1px rgba(0,0,0,.05), 0 2px 4px -1px rgba(0,0,0,.03);
+    --shadow-lg: 0 10px 15px -3px rgba(0,0,0,.08), 0 4px 6px -2px rgba(0,0,0,.04);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: "Inter", sans-serif; line-height: 1.5; min-height: 100vh; display: flex; flex-direction: column; }
+  ::selection { background: var(--citi-red); color: #fff; }
+  
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; flex: 1; width: 100%; }
+  
+  .appbar { position: sticky; top: 0; z-index: 50; background: var(--citi-blue); color: white; border-bottom: 3px solid var(--citi-red); }
+  .appbar-in { max-width: 720px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: -0.5px; }
+  .brand svg { width: 22px; height: 22px; stroke: white; }
+  
+  .lang { margin-left: auto; display: flex; background: rgba(255,255,255,0.1); border-radius: 999px; padding: 2px; }
+  .lang button { border: 0; background: transparent; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.7); padding: 6px 14px; border-radius: 999px; transition: 0.2s; }
+  .lang button.on { background: var(--citi-red); color: white; }
+
+  header.hero { padding: 24px 0 12px; text-align: center; }
+  h1 { font-weight: 800; font-size: clamp(24px, 6vw, 32px); color: var(--citi-blue); }
+  .tagline { color: var(--ink-dim); font-size: 15px; margin-top: 6px; }
+
+  .searchwrap { position: sticky; top: 55px; z-index: 40; background: var(--bg); padding: 16px 0; }
+  .field { position: relative; display: flex; align-items: center; }
+  .field .si { position: absolute; left: 18px; width: 20px; height: 20px; stroke: var(--ink-faint); }
+  #q { width: 100%; height: 54px; padding: 0 50px; background: var(--surface); border: 2px solid var(--line-strong); border-radius: 12px; font-size: 16px; outline: none; box-shadow: var(--shadow); transition: all 0.2s; }
+  #q:focus { border-color: var(--citi-blue); box-shadow: 0 0 0 4px var(--citi-light-blue); }
+  .clearb { position: absolute; right: 10px; width: 34px; height: 34px; border: 0; background: var(--surface-2); border-radius: 8px; font-size: 20px; color: var(--ink-dim); cursor: pointer; display: none; align-items: center; justify-content: center; }
+  .clearb.show { display: flex; }
+
+  .quicks { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; justify-content: center; }
+  .chip { font-size: 13px; font-weight: 500; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink-dim); cursor: pointer; transition: 0.2s; }
+  .chip:hover { border-color: var(--citi-blue); color: var(--citi-blue); }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); margin-bottom: 16px; overflow: hidden; }
+  .z1.card { border-left: 5px solid var(--z1); } .z2.card { border-left: 5px solid var(--z2); } .z3.card { border-left: 5px solid var(--z3); }
+  
+  .card-head { display: flex; align-items: center; gap: 12px; padding: 16px 16px 0; }
+  .badge { font-weight: 700; font-size: 14px; color: #fff; padding: 4px 10px; border-radius: 8px; }
+  .z1 .badge { background: var(--z1); } .z2 .badge { background: var(--z2); } .z3 .badge { background: var(--z3); }
+  .zline { font-size: 13px; font-weight: 600; flex: 1; }
+  .z1 .zline { color: var(--z1); } .z2 .zline { color: var(--z2); } .z3 .zline { color: var(--z3); }
+  
+  .card-body { padding: 12px 16px 16px; }
+  .cat-title { font-weight: 700; font-size: 18px; margin-bottom: 8px; color: var(--ink); }
+  .items { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .item { font-size: 12px; padding: 4px 10px; border-radius: 6px; background: var(--surface-2); color: var(--ink-dim); border: 1px solid var(--line); }
+  .hit { font-weight: 600; border-color: transparent; }
+  .z1 .hit { background: var(--z1-tint); color: var(--z1); } .z2 .hit { background: var(--z2-tint); color: var(--z2); } .z3 .hit { background: var(--z3-tint); color: var(--z3); }
+  
+  .action { border-radius: 10px; padding: 12px; display: flex; gap: 10px; font-size: 13.5px; }
+  .z1 .action { background: var(--z1-soft); } .z2 .action { background: var(--z2-soft); } .z3 .action { background: var(--z3-soft); }
+  .action-label { font-weight: 700; font-size: 11px; text-transform: uppercase; margin-bottom: 2px; }
+  .z1 .action-label { color: var(--z1); } .z2 .action-label { color: var(--z2); } .z3 .action-label { color: var(--z3); }
+
+  .empty, .smart-loading { text-align: center; padding: 32px 20px; background: var(--surface); border: 1px dashed var(--line-strong); border-radius: 16px; color: var(--ink-dim); }
+  .empty b { display: block; font-size: 17px; color: var(--ink); margin-bottom: 8px; }
+
+  .sticky-footer { position: sticky; bottom: 0; background: var(--citi-blue); color: rgba(255,255,255,0.9); text-align: center; padding: 12px; font-size: 13px; font-weight: 500; border-top: 3px solid var(--citi-red); z-index: 50; box-shadow: 0 -4px 10px rgba(0,0,0,0.1); }
+  
+  .loader { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--citi-blue); border-bottom-color: transparent; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 10px;}
+  @keyframes spin { 100% { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="appbar">
+  <div class="appbar-in">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0"/><path d="M5 15V8l6-4 6 4v7"/><path d="M9 15V10h4v5"/></svg>
+      <span class="t-txt">Salvage Sorter</span>
+    </div>
+    <div class="lang">
+      <button id="btnEn" class="on">EN</button><button id="btnBn">বাংলা</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <header class="hero">
+    <h1><span class="t-txt">Smart Salvage Locator</span></h1>
+    <p class="tagline t-txt">Type an item to find its yard zone and categorization.</p>
+  </header>
+  
+  <div class="searchwrap">
+    <div class="field">
+      <svg class="si" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+      <input id="q" type="search" autocomplete="off" placeholder="e.g. propeller, copper wire, binoculars...">
+      <button class="clearb" id="clear">×</button>
+    </div>
+    <div class="quicks" id="quicks"></div>
+  </div>
+  
+  <div id="results"></div>
+</div>
+
+<div class="sticky-footer">
+  <span class="t-txt">Powered by Hamid Yasir & Co.</span>
+</div>
+
+<script>
+/* ===== DATA (English Base) ===== */
+const ZONES = {
+ 1: { cls: "z1", name: "High-value precision salvage" },
+ 2: { cls: "z2", name: "Mid-tier alloy & equipment" },
+ 3: { cls: "z3", name: "Bulk structural scrap" }
+};
+
+const DATA = [
+ { code: "1A", zone: 1, title: "High-pressure systems & navigation", items: ["Radar units", "Gyrocompasses", "Compass", "Optics", "Telescope", "SCBA refill compressors"], kw: ["navigation", "lens", "optics", "bridge", "compressor", "radar", "compass"], action: "Keep cases intact. Handle gently. Sealed units retain highest resale value." },
+ { code: "1B", zone: 1, title: "Precision electricals", items: ["Copper-wound electric motors", "Silver-tip contactors", "Circuit breakers"], kw: ["motor", "contactor", "breaker", "copper motor"], action: "Verify copper coils. Do not mix with generic wire." },
+ { code: "2A", zone: 2, title: "Copper & Alloy pipes", items: ["Heavy copper cables", "Pure copper piping", "Bimetallic lugs"], kw: ["copper", "cable", "pipe", "lug"], action: "Segregate. Keep away from brass and aluminium." },
+ { code: "2B", zone: 2, title: "Bronze & gunmetal", items: ["Ship propellers", "Bronze bushings", "Heavy bronze valve"], kw: ["propeller", "bronze", "gunmetal", "valve"], action: "Heavy metal. Sort by weight and colour." },
+ { code: "3A", zone: 3, title: "Heavy melting scrap (HMS)", items: ["Hull plates", "Thick beams", "Engine block frames"], kw: ["steel", "beam", "hms", "hull"], action: "Cut to size. Follow mill's dimension requirements." },
+ { code: "3D", zone: 3, title: "Composite & non-metal", items: ["Fibreglass lifeboat shells", "Plastic piping", "Rubber fenders"], kw: ["fiberglass", "plastic", "rubber", "foam"], action: "Segregate before cutting. Do NOT mix with metal scrap." }
+];
+
+const QUICK = ["Propeller", "Copper wire", "Radar", "Anode", "Stainless"];
+
+/* ===== FOSS TRANSLATION ENGINE (MyMemory API) ===== */
+let lang = "en";
+const transCache = new Map();
+
+async function translate(text, target) {
+  if (target === 'en' || !text.trim()) return text;
+  const key = `${target}:${text}`;
+  if (transCache.has(key)) return transCache.get(key);
+  try {
+    const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|${target}`);
+    const data = await res.json();
+    const result = data.responseData.translatedText;
+    transCache.set(key, result);
+    return result;
+  } catch(e) { return text; }
+}
+
+async function applyLang() {
+  document.documentElement.lang = lang;
+  document.getElementById("btnEn").classList.toggle("on", lang === "en");
+  document.getElementById("btnBn").classList.toggle("on", lang === "bn");
+  
+  // Translate static UI elements
+  const els = document.querySelectorAll(".t-txt");
+  for (let el of els) {
+    if(!el.dataset.orig) el.dataset.orig = el.textContent;
+    el.textContent = await translate(el.dataset.orig, lang);
+  }
+  
+  // Translate Placeholder
+  const qEl = document.getElementById("q");
+  if(!qEl.dataset.orig) qEl.dataset.orig = qEl.placeholder;
+  qEl.placeholder = await translate(qEl.dataset.orig, lang);
+  
+  buildQuicks();
+  run(); 
+}
+
+/* ===== SEARCH & RENDER LOGIC ===== */
+const norm = s => (s||"").toLowerCase().replace(/[^a-z0-9 ]/g, " ").trim();
+const INDEX = DATA.map(c => ({
+  c, hay: norm([c.code, c.title, ...c.items, ...c.kw].join(" ")),
+  itemsNorm: c.items.map(norm), kwNorm: c.kw.map(norm)
+}));
+
+async function renderCard(c, hits) {
+  const z = ZONES[c.zone];
+  const translatedTitle = await translate(c.title, lang);
+  const translatedZone = await translate(z.name, lang);
+  const translatedAction = await translate(c.action, lang);
+  const actionLabel = await translate("Action Guidelines", lang);
+  
+  let itemsHtml = "";
+  for(let i=0; i<c.items.length; i++) {
+    const trItem = await translate(c.items[i], lang);
+    itemsHtml += `<span class="item ${hits.includes(i) ? 'hit' : ''}">${trItem}</span>`;
+  }
+
+  return `<article class="card ${z.cls}">
+    <div class="card-head"><span class="badge">${c.code}</span><span class="zline">${translatedZone}</span></div>
+    <div class="card-body">
+      <h2 class="cat-title">${translatedTitle}</h2>
+      <div class="items">${itemsHtml}</div>
+      <div class="action"><div style="flex:1"><div class="action-label">${actionLabel}</div><p>${translatedAction}</p></div></div>
+    </div>
+  </article>`;
+}
+
+async function run() {
+  const raw = document.getElementById("q").value.trim();
+  const resEl = document.getElementById("results");
+  document.getElementById("clear").classList.toggle("show", raw.length > 0);
+  
+  if (!raw) { resEl.innerHTML = ""; return; }
+  
+  const q = norm(raw);
+  const tokens = q.split(" ").filter(Boolean);
+  
+  // Standard Search
+  let ranked = INDEX.map(e => {
+    let s = 0; const hits = new Set();
+    if(q.length > 1 && e.hay.includes(q)) s += 20;
+    e.itemsNorm.forEach((it, i) => { if (it.includes(q)) { s += 50; hits.add(i); } });
+    e.kwNorm.forEach(k => { if (k.includes(q)) s += 40; });
+    return { e, s, hits: [...hits] };
+  }).filter(r => r.s > 0).sort((a,b) => b.s - a.s).slice(0, 3);
+
+  // FOSS API Fallback (Datamuse Logic for unlisted items)
+  if (!ranked.length) {
+    const loadingTxt = await translate("Analyzing semantic relationships via FOSS NLP...", lang);
+    resEl.innerHTML = `<div class="smart-loading"><div class="loader"></div><br><b>${loadingTxt}</b></div>`;
+    
+    try {
+      const resp = await fetch(`https://api.datamuse.com/words?ml=${encodeURIComponent(raw)}&max=15`);
+      const words = await resp.json();
+      
+      let bestMatch = null; let maxAiScore = 0;
+      words.forEach(w => {
+        INDEX.forEach(e => {
+          if (e.hay.includes(w.word)) {
+            if (w.score > maxAiScore) { maxAiScore = w.score; bestMatch = e; }
+          }
+        });
+      });
+
+      if (bestMatch) {
+        const smartTxt = await translate("Smart Match Found via Context", lang);
+        const cardHtml = await renderCard(bestMatch.c, []);
+        resEl.innerHTML = `<div style="font-size:13px;color:var(--citi-blue);font-weight:600;margin-bottom:8px;">✨ ${smartTxt}</div>` + cardHtml;
+        return;
+      }
+    } catch(err) { console.warn("NLP failed", err); }
+    
+    const noMatchTxt = await translate("No match found for", lang);
+    resEl.innerHTML = `<div class="empty"><b>${noMatchTxt} "${raw}"</b></div>`;
+    return;
+  }
+
+  // Render Standard Matches
+  resEl.innerHTML = "";
+  for (let r of ranked) {
+    resEl.innerHTML += await renderCard(r.e.c, r.hits);
+  }
+}
+
+async function buildQuicks() {
+  let html = "";
+  for(let w of QUICK) {
+    const trW = await translate(w, lang);
+    html += `<button class="chip" data-val="${w}">${trW}</button>`;
+  }
+  document.getElementById("quicks").innerHTML = html;
+  document.querySelectorAll(".chip").forEach(ch => ch.addEventListener("click", () => { 
+    document.getElementById("q").value = ch.dataset.val; run(); 
+  }));
+}
+
+/* Event Listeners */
+document.getElementById("btnEn").addEventListener("click", () => { lang = "en"; applyLang(); });
+document.getElementById("btnBn").addEventListener("click", () => { lang = "bn"; applyLang(); });
+document.getElementById("q").addEventListener("input", () => {
+    clearTimeout(window.searchTimer);
+    window.searchTimer = setTimeout(run, 400); // debounce for API
+});
+document.getElementById("clear").addEventListener("click", () => { 
+  document.getElementById("q").value = ""; 
+  document.getElementById("q").focus(); run(); 
+});
+
+// Init
+applyLang();
+</script>
+</body>
+</html>
